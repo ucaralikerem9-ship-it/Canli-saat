@@ -1,0 +1,145 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canlı Saat</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#000;color:white;
+ width:100vw;height:100vh;overflow:hidden;
+ display:grid;place-items:center;
+}
+.scene{
+ width:100vw;height:100vh;
+ display:grid;place-items:center;
+ position:relative;overflow:hidden;
+ background:
+ radial-gradient(ellipse, #181818 0%,#000 65%);
+}
+.scene:before,.scene:after{
+ content:"";position:absolute;
+ width:70vw;height:20vh;
+ border-top:2px solid #777;
+ border-bottom:1px solid #333;
+ border-radius:50%;
+ transform:rotate(-28deg);
+}
+.scene:before{top:-10%;left:-20%}
+.scene:after{bottom:-10%;right:-20%}
+.clock{
+ width:min(68vmin,76vw,76vh);
+ aspect-ratio:1;border-radius:50%;
+ border:5px solid white;position:relative;
+ background:#030303;
+ box-shadow:0 0 25px #aaa, inset 0 0 20px #333;
+}
+.tick{
+ position:absolute;left:50%;top:3%;
+ width:2px;height:7%;
+ background:#ddd;
+ transform-origin:50% 671%;
+}
+.tick.major{
+ width:5px;height:10%;
+ background:white;
+ transform-origin:50% 470%;
+}
+.num{
+ position:absolute;width:12%;height:12%;
+ display:grid;place-items:center;
+ transform:translate(-50%,-50%);
+ font:clamp(18px,4vmin,55px) Georgia,serif;
+ color:white;
+}
+.hand{
+ position:absolute;left:50%;top:50%;
+ transform-origin:50% 100%;
+ transform:translate(-50%,-100%);
+ border-radius:20px;
+}
+.hour{
+ width:1.7%;height:27%;
+ background:#eee;
+}
+.minute{
+ width:1%;height:37%;
+ background:white;
+}
+.second{
+ width:2px;height:42%;
+ background:#ddd;
+}
+.center{
+ position:absolute;left:50%;top:50%;
+ width:6%;aspect-ratio:1;
+ transform:translate(-50%,-50%);
+ border-radius:50%;
+ background:radial-gradient(circle,#fff,#888);
+}
+button{
+ position:fixed;bottom:15px;right:15px;
+ background:#222;color:white;
+ border:1px solid #777;border-radius:20px;
+ padding:10px 16px;cursor:pointer;
+}
+</style>
+</head>
+<body>
+<div class="scene">
+ <div class="clock" id="clock">
+  <div id="ticks"></div>
+  <div id="numbers"></div>
+  <div class="hand hour" id="hour"></div>
+  <div class="hand minute" id="minute"></div>
+  <div class="hand second" id="second"></div>
+  <div class="center"></div>
+ </div>
+</div>
+<button onclick="document.documentElement.requestFullscreen()">
+ Tam ekran
+</button>
+<script>
+const ticks=document.getElementById("ticks");
+const numbers=document.getElementById("numbers");
+const roman=["XII","I","II","III","IV","V",
+"VI","VII","VIII","IX","X","XI"];
+
+for(let i=0;i<60;i++){
+ const t=document.createElement("div");
+ t.className="tick"+(i%5===0?" major":"");
+ t.style.transform=`rotate(${i*6}deg)`;
+ ticks.appendChild(t);
+}
+
+for(let i=0;i<12;i++){
+ const n=document.createElement("div");
+ n.className="num";
+ const a=i*Math.PI/6-Math.PI/2;
+ n.style.left=(50+37*Math.cos(a))+"%";
+ n.style.top=(50+37*Math.sin(a))+"%";
+ n.textContent=roman[i];
+ numbers.appendChild(n);
+}
+
+function update(){
+ const d=new Date();
+ const s=d.getSeconds()+d.getMilliseconds()/1000;
+ const m=d.getMinutes()+s/60;
+ const h=d.getHours()%12+m/60;
+
+ document.getElementById("hour").style.transform=
+ `translate(-50%,-100%) rotate(${h*30}deg)`;
+ document.getElementById("minute").style.transform=
+ `translate(-50%,-100%) rotate(${m*6}deg)`;
+ document.getElementById("second").style.transform=
+ `translate(-50%,-100%) rotate(${s*6}deg)`;
+
+ requestAnimationFrame(update);
+}
+update();
+</script>
+</body>
+</html>
